@@ -9,46 +9,55 @@ enum OroSalygos {
 }
 
 public class Klimatas {
-    private double laikas = 0.0;
+    // Current temperature in degrees Celsius
     private double temperatura;
     private OroSalygos oroSalygos;
-    private Random rand = new Random();
+    private final Random rand = new Random();
 
     public Klimatas() {
-        // Pradinės sąlygos
-        this.temperatura = 15.0; // Pradžioje - vidutinė temperatūra
+        // Initial conditions: mild and sunny
+        this.temperatura = 15.0;
         this.oroSalygos = OroSalygos.SAULETA;
     }
 
-    public double getTemperatura() { return temperatura; }
-    public OroSalygos getOroSalygos() { return oroSalygos; }
+    public double getTemperatura() {
+        return temperatura;
+    }
 
+    public OroSalygos getOroSalygos() {
+        return oroSalygos;
+    }
 
-
+    /**
+     * Update climate conditions based on whether it's day or night.
+     * - Daytime: warmer (around 15..20)
+     * - Nighttime: cooler (around 5..10)
+     * - 5% chance of a frost (temperature set to 3.0)
+     * - If temperature <= 4 -> SNIEGAS
+     * - Otherwise 20% chance -> LYJA, else SAULETA
+     */
     public void atnaujintiKlimatoSalygas(boolean arDiena) {
-        // Supaprastinta temperatūros kaita:
-        // Dieną šilčiau, naktį vėsiau.
+        // Choose base range depending on day/night
         if (arDiena) {
-            // Dienos temperatūra svyruoja apie 15-20 laipsnių
-            temperatura = 15 + rand.nextDouble() * 5;
+            // Day: roughly 15..20
+            temperatura = 15.0 + rand.nextDouble() * 5.0;
         } else {
-            // Nakties temperatūra svyruoja apie 5-10 laipsnių
-            temperatura = 5 + rand.nextDouble() * 5;
+            // Night: roughly 5..10
+            temperatura = 5.0 + rand.nextDouble() * 5.0;
         }
 
-        // Retkarčiais įvyksta šalna (demonstravimui)
-        if (rand.nextDouble() < 0.05) { // 5% šansas šalnai
+        // Occasional frost event (rare)
+        if (rand.nextDouble() < 0.05) { // 5% chance
             temperatura = 3.0;
         }
 
-        // Atnaujiname oro sąlygas pagal temperatūrą
+        // Decide weather type from temperature and a bit of randomness
         if (temperatura <= 4.0) {
-            oroSalygos = OroSalygos.SNIEGAS; // Arba bent jau labai šalta
-        } else if (rand.nextDouble() < 0.2) { // 20% šansas lietui (jei nėra per šalta)
+            oroSalygos = OroSalygos.SNIEGAS;
+        } else if (rand.nextDouble() < 0.2) { // 20% chance of rain if not too cold
             oroSalygos = OroSalygos.LYJA;
         } else {
             oroSalygos = OroSalygos.SAULETA;
         }
     }
-
 }
