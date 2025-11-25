@@ -1,0 +1,23 @@
+Deimantė Balčiūtė - Ekosistemos projektas
+
+Pasirinkta sistema: Saulėgrąža, pelė, gyvatė
+
+Saulėgrąža gali augti/bręsti, būti sunokusi ir supūti, daugintis. Dieną auga greičiau, naktį auga lėčiau.
+Pelė valgo saulėgrąžos sėklas, tad laukia kol saulėgrąža sunoks, o supuvusios nevalgo. Gali bėgioti,
+bėgti nuo gyvatės, daugintis. Naktį miega.
+Gyvatė ėda pelę, gali pagauti bet kuriuo momentu. Aktyvios dieną, vakare miega. Gali daugintis, bėgioti.
+
+Ekosistemos veiklą įtakos dienos ir nakties ciklas.
+
+1 etapas:
+
+Šiame etape sukurta Saulėgrąžos klasė. Amžius skiriasi nuo laiko, nes priklausomai ar diena, ar naktis,
+saulėgrąžą auga skirtingais greičiais, tad amžius nurodo sunokimą/subrendimą. eco.aplinka.Pozicija sukurta atskira klase, kad vėliau
+būtų lengviau atvaizduoti lange. Laikas taip pat yra sukurtas atskirai, kad galėtų visoms būtybėms būti vienodas.
+Vėliau atsiras atskira būsenos keitimo klasė, kuri kvies visų kitų būtybių būsenos keitimo metodus.
+Šiuo metu yra implementuotas augimas, sunokimas, gedimas, dauginimąsis. Kiekviena saulėgrąžos būsena atsinaujina
+individualiai.
+
+
+
+Testas ir komentarai parašyti su AI pagalba, visam kitam AI padėjo labai minimaliai.

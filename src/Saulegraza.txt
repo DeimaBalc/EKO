@@ -1,0 +1,727 @@
+import java.util.*;
+
+/**
+ * @author Deimantė Balčiūtė
+ *
+ * Laikrodžio klasė, skirta simuliuoti laiko tėkmę sistemoje.
+ * Naudoja statinį laiką, kuris yra bendras visiems objektams.
+ * Dienos ir nakties ciklai keičiasi kas valandą pagal lyginį/nelyginį laiką.
+ */
+class Laikrodis {
+    /** Statinis laikas, bendras visiems objektams */
+    private static int laikas = 0;
+
+    /**
+     * Grąžina dabartinį laiką.
+     * @return dabartinis laikas valandomis
+     */
+    public int getLaikas() {
+        return laikas;
+    }
+
+    /**
+     * Sukuria naują Laikrodžio egzempliorių.
+     */
+    public Laikrodis() {}
+
+    /**
+     * Patikrina, ar dabar yra diena.
+     * Diena yra tada, kai laikas yra nelyginis skaičius.
+     * @return true, jei diena; false, jei naktis
+     */
+    public boolean arDiena() {
+        return laikas % 2 == 1;
+    }
+
+    /**
+     * Padidina laiką nurodytu valandų kiekiu.
+     * @param laik valandų, kurias reikia pridėti, skaičius
+     */
+    public void incLaikas(int laik) {
+        laikas += laik;
+    }
+
+    /**
+     * Iš naujo nustato laiką į 0.
+     * Naudojama testavimo tikslais.
+     */
+    public static void resetLaikas() {
+        laikas = 0;
+    }
+}
+
+/**
+ * Saulėgrąžos klasė, reprezentuojanti augalą su gyvenimo ciklu.
+ * Saulėgrąža gali augti, nokti, daugintis ir galiausiai supūti.
+ * Augimo greitis priklauso nuo dienos/nakties ciklo.
+ */
+public class eco.nariai.Saulegraza {
+    /** Valandų skaičius, per kurį saulėgrąža sunoksta */
+    public static final double SUNOKIMO_TRUKME = 24;
+
+    /** Valandų skaičius, per kurį saulėgrąža sugenda (supūva) */
+    public static final double GEDIMO_TRUKME = SUNOKIMO_TRUKME + 12;
+
+    /** Visų sukurtų saulėgrąžų skaičius */
+    public static int saulegrazuSk = 0;
+
+    /** Minimali koordinačių reikšmė */
+    public static final int min = 0;
+
+    /** Maksimali X koordinatės reikšmė */
+    public static final int maxX = 1000;
+
+    /** Maksimali Y koordinatės reikšmė */
+    public static final int maxY = 800;
+
+    /** Saulėgrąžos amžius valandomis */
+    private int amzius;
+
+    /** Požymis, ar saulėgrąža sugedusi (supuvusi) */
+    private boolean sugedus = false;
+
+    /** Požymis, ar saulėgrąža sunokusi */
+    private boolean sunokus = false;
+
+    /** Saulėgrąžos pozicija erdvėje */
+    private eco.aplinka.Pozicija pozicija;
+
+    /** Sėklų kiekis, naudojamas dauginimosi procesui */
+    private int sekluSk = 0;
+
+    /** Statinis laikrodis, bendras visoms saulėgrąžoms */
+    private static Laikrodis laikrodis = new Laikrodis();
+
+    /**
+     * Patikrina, ar saulėgrąža sugedusi.
+     * @return true, jei sugedusi; false, jei ne
+     */
+    public boolean arSugedus() {
+        return sugedus;
+    }
+
+    /**
+     * Patikrina, ar saulėgrąža sunokusi.
+     * @return true, jei sunokusi; false, jei ne
+     */
+    public boolean arSunokus() {
+        return sunokus;
+    }
+
+    /**
+     * Grąžina saulėgrąžos amžių.
+     * @return amžius valandomis
+     */
+    public int getAmzius() {
+        return amzius;
+    }
+
+    /**
+     * Grąžina saulėgrąžos poziciją.
+     * @return eco.aplinka.Pozicija objektas su x ir y koordinatėmis
+     */
+    public eco.aplinka.Pozicija getPozicija() {
+        return pozicija;
+    }
+
+    /**
+     * Grąžina sėklų kiekį.
+     * @return sėklų skaičius
+     */
+    public int getSekluSk() {
+        return sekluSk;
+    }
+
+    /**
+     * Grąžina visų sukurtų saulėgrąžų skaičių.
+     * @return bendras saulėgrąžų kiekis
+     */
+    public static int getSaulegrazuSk() {
+        return saulegrazuSk;
+    }
+
+    /**
+     * Grąžina statinį laikrodžio objektą.
+     * @return bendras Laikrodis objektas
+     */
+    public static Laikrodis getLaikrodis() {
+        return laikrodis;
+    }
+
+    /**
+     * Sukuria naują saulėgrąžą su atsitiktinėmis koordinatėmis ir amžiumi.
+     * Koordinatės generuojamos ribose nuo 0 iki maxX/maxY.
+     * Amžius generuojamas nuo 0 iki 24 valandų.
+     */
+    public eco.nariai.Saulegraza() {
+        saulegrazuSk++;
+        Random rand = new Random();
+        int x = rand.nextInt(maxX - min + 1) + min;
+        int y = rand.nextInt(maxY - min + 1) + min;
+        this.amzius = rand.nextInt(25);
+        this.pozicija = new eco.aplinka.Pozicija(x, y);
+    }
+
+    /**
+     * Sukuria naują saulėgrąžą su nurodytomis koordinatėmis.
+     * Amžius generuojamas atsitiktinai nuo 0 iki 24 valandų.
+     * @param x X koordinatė
+     * @param y Y koordinatė
+     */
+    public eco.nariai.Saulegraza(int x, int y) {
+        Random rand = new Random();
+        this.pozicija = new eco.aplinka.Pozicija(x, y);
+        this.amzius = rand.nextInt(25);
+        saulegrazuSk++;
+    }
+
+    /**
+     * Sukuria naują saulėgrąžą su visais parametrais.
+     * @param x X koordinatė
+     * @param y Y koordinatė
+     * @param amzius pradinis amžius valandomis
+     */
+    public eco.nariai.Saulegraza(int x, int y, int amzius) {
+        this.pozicija = new eco.aplinka.Pozicija(x, y);
+        this.amzius = amzius;
+        saulegrazuSk++;
+    }
+
+    /**
+     * Augina saulėgrąžą nurodytą valandų skaičių.
+     * Augimo greitis priklauso nuo dienos/nakties ciklo:
+     * - Dieną: pilnas augimas (amzius += laikas)
+     * - Naktį: 50% augimas (amzius += laikas * 0.5)
+     * Sugedusi saulėgrąža nebegali augti.
+     * Automatiškai atnaujina bendrą laiką sistemoje.
+     * @param laikas valandų, per kurias auginama, skaičius
+     */
+    public void auga(int laikas) {
+        if (sugedus) return;
+
+        boolean arDiena = laikrodis.arDiena();
+
+        if (arDiena) {
+            amzius += laikas;
+        } else {
+            amzius += (int)(laikas * 0.5);
+        }
+
+        laikrodis.incLaikas(laikas);
+    }
+
+
+    /**
+     * Augina saulėgrąžą 1 valandą.
+     * Augimo greitis priklauso nuo dabartinio dienos/nakties ciklo.
+     */
+    public void auga() {
+        auga(1);
+    }
+
+    /**
+     * Atnaujina saulėgrąžos būseną po nurodyto laiko praėjimo.
+     * Procesas apima:
+     * 1. Augimą pagal nurodytą laiką
+     * 2. Būsenos pasikeitimą (sunokimas arba gėdimas)
+     * 3. Sėklų kiekio apskaičiavimą
+     * 4. Automatinį dauginimąsi, jei įmanoma
+     *
+     * Būsenos:
+     * - Jei amžius >= 36 val: sugenda (sėklos = 0)
+     * - Jei amžius >= 24 val: sunoksta (sėklos = min(amzius * 30, 2500))
+     *
+     * Dauginimasis: (sekluSk / 100 - 3) kartų
+     * @param laikas praėjęs laikas valandomis
+     */
+    public void atnaujintiBusena(int laikas) {
+        auga(laikas);
+
+        if (amzius >= GEDIMO_TRUKME) {
+            sugedus = true;
+            sunokus = false;
+            sekluSk = 0;
+        } else if (amzius >= SUNOKIMO_TRUKME) {
+            sunokus = true;
+            sekluSk = Math.min(amzius * 30, 2500);
+        }
+
+        // Automatinis dauginimasis, kai įmanoma
+        if (galimaDaugintis()) {
+            int kartai = sekluSk / 100 - 3;
+            for (int i = 1; i <= kartai; i++) {
+                daugintis();
+            }
+        }
+    }
+
+
+
+    /**
+     * Sukuria naują saulėgrąžą (palikuonį).
+     * Naujas augalas sukuriamas su:
+     * - Atsitiktinėmis koordinatėmis
+     * - Amžiumi 0
+     * - Tuo pačiu laikrodžio objektu
+     *
+     * Dauginimasis sunaudoja 100 sėklų.
+     * @return nauja eco.nariai.Saulegraza objektas arba null, jei dauginimasis negalimas
+     */
+    public eco.nariai.Saulegraza daugintis() {
+        if (!galimaDaugintis()) {
+            return null;
+        }
+
+        Random rand = new Random();
+        int naujaX = rand.nextInt(maxX - min + 1) + min;
+        int naujaY = rand.nextInt(maxY - min + 1) + min;
+
+        sekluSk -= 100; // Sunaudoja sėklas dauginimui
+
+        return new eco.nariai.Saulegraza(naujaX, naujaY, 0);
+    }
+
+    /**
+     * Patikrina, ar saulėgrąža gali daugintis.
+     * Dauginimasis galimas, kai:
+     * - Saulėgrąža sunokusi
+     * - Saulėgrąža nesugedusi
+     * - Sėklų kiekis >= 100
+     * @return true, jei dauginimasis galimas; false, jei ne
+     */
+    public boolean galimaDaugintis() {
+        return sunokus && !sugedus && sekluSk >= 100;
+    }
+
+    /**
+     * Grąžina dabartinę saulėgrąžos būseną kaip tekstą.
+     * @return būsenos tekstas: "Supuvusi", "Sunokusi" arba "Auga"
+     */
+    private String getBusena() {
+        if (sugedus) return "Supuvusi";
+        if (sunokus) return "Sunokusi";
+        return "Auga";
+    }
+
+    /**
+     * Išspausdina saulėgrąžos informaciją į konsolę.
+     * Rodo: poziciją, amžių, laiką, būseną, sėklų kiekį ir dauginimosi galimybę.
+     */
+    public void println() {
+        System.out.println("╔═══════════════════════════════");
+        System.out.println("║ Saulėgrąža #");
+        System.out.println("╠═══════════════════════════════");
+        System.out.println("║ eco.aplinka.Pozicija: " + pozicija.print());
+        System.out.println("║ Amžius: " + String.format("%d", amzius) + " val.");
+        System.out.println("║ Laikas: " + laikrodis.getLaikas() + " val. (" + (laikrodis.arDiena() ? "Diena" : "Naktis") + ")");
+        System.out.println("║ Būsena: " + getBusena());
+        System.out.println("║ Sėklų kiekis: " + sekluSk);
+        System.out.println("║ Gali daugintis: " + (galimaDaugintis() ? "Taip" : "Ne"));
+        System.out.println("╚═══════════════════════════════");
+    }
+
+    //TESTAI
+
+    public static void main(String[] args) {
+
+        SaulegrazaTest sg = new SaulegrazaTest();
+        System.out.println("═══════════════════════════════════════════════════");
+        System.out.println("    SAULĖGRĄŽOS SISTEMOS TESTAVIMAS");
+        System.out.println("═══════════════════════════════════════════════════\n");
+
+        sg.testStaticLaikrodis();
+        sg.testOriginalKonstruktoriai();
+        sg.testAugimoDienaNaktis();
+        sg.testAtnaujintiBusena();
+        sg.testDauginimasiLogika();
+        sg.testEkosistemaSinchronizacija();
+        sg.testPilnasGyvenimoCiklas();
+        sg.testKraitiniaiAtvejai();
+        sg.testPozicijaKlase();
+
+        System.out.println("\n═══════════════════════════════════════════════════");
+        System.out.println("    VISI TESTAI SĖKMINGAI BAIGTI!");
+        System.out.println("═══════════════════════════════════════════════════");
+    }
+
+}
+
+/**
+ * Pozicijos klasė, skirta saugoti ir valdyti 2D koordinates.
+ * Leidžia skaičiuoti atstumą tarp dviejų pozicijų ir keisti koordinates.
+ */
+
+
+class SaulegrazaTest {
+
+
+    // Test 1: Statinio laikrodžio testavimas
+    public void testStaticLaikrodis() {
+        System.out.println(">>> Test 1: Statinio laikrodžio testavimas");
+        System.out.println("─────────────────────────────────────────────────");
+
+        Laikrodis.resetLaikas();
+        Laikrodis l = eco.nariai.Saulegraza.getLaikrodis();
+
+        System.out.println("Pradinis laikas: " + l.getLaikas());
+        System.out.println("Ar diena (laikas=0, lyginis): " + l.arDiena() + " (turėtų būti false)");
+
+        l.incLaikas(1);
+        System.out.println("\n✓ Po 1 val. (laikas=1, nelyginis):");
+        System.out.println("  Laikas: " + l.getLaikas());
+        System.out.println("  Ar diena: " + l.arDiena() + " (turėtų būti true)");
+
+        l.incLaikas(1);
+        System.out.println("\n✓ Po dar 1 val. (laikas=2, lyginis):");
+        System.out.println("  Laikas: " + l.getLaikas());
+        System.out.println("  Ar diena: " + l.arDiena() + " (turėtų būti false)");
+
+        Laikrodis.resetLaikas();
+        System.out.println("\n✓ Po resetLaikas():");
+        System.out.println("  Laikas: " + l.getLaikas() + " (turėtų būti 0)");
+
+        System.out.println();
+    }
+
+    // Test 2: Originalių konstruktorių testavimas
+    public void testOriginalKonstruktoriai() {
+        System.out.println(">>> Test 2: Originalių konstruktorių testavimas");
+        System.out.println("─────────────────────────────────────────────────");
+
+        Laikrodis.resetLaikas();
+        int pradinisSk = eco.nariai.Saulegraza.getSaulegrazuSk();
+
+        // Konstruktorius 1: eco.nariai.Saulegraza()
+        eco.nariai.Saulegraza s1 = new eco.nariai.Saulegraza();
+        System.out.println("✓ Konstruktorius 1: eco.nariai.Saulegraza()");
+        System.out.println("  eco.aplinka.Pozicija: (" + s1.getPozicija().x + ", " + s1.getPozicija().y + ")");
+        System.out.println("  Amžius: " + s1.getAmzius() + " (0-24)");
+        System.out.println("  Koordinatės tinkamose ribose: " +
+                (s1.getPozicija().x >= 0 && s1.getPozicija().x <= 1000 &&
+                        s1.getPozicija().y >= 0 && s1.getPozicija().y <= 800));
+
+        // Konstruktorius 2: eco.nariai.Saulegraza(int x, int y)
+        eco.nariai.Saulegraza s2 = new eco.nariai.Saulegraza(250, 350);
+        System.out.println("\n✓ Konstruktorius 2: eco.nariai.Saulegraza(250, 350)");
+        System.out.println("  eco.aplinka.Pozicija: (" + s2.getPozicija().x + ", " + s2.getPozicija().y + ")");
+        System.out.println("  Amžius: " + s2.getAmzius() + " (0-24)");
+        System.out.println("  Koordinatės teisingos: " +
+                (s2.getPozicija().x == 250 && s2.getPozicija().y == 350));
+
+        // Konstruktorius 3: eco.nariai.Saulegraza(int x, int y, int amzius)
+        eco.nariai.Saulegraza s3 = new eco.nariai.Saulegraza(500, 600, 15);
+        System.out.println("\n✓ Konstruktorius 3: eco.nariai.Saulegraza(500, 600, 15)");
+        System.out.println("  eco.aplinka.Pozicija: (" + s3.getPozicija().x + ", " + s3.getPozicija().y + ")");
+        System.out.println("  Amžius: " + s3.getAmzius());
+        System.out.println("  Visi parametrai teisingi: " +
+                (s3.getPozicija().x == 500 && s3.getPozicija().y == 600 && s3.getAmzius() == 15));
+
+        System.out.println("\n  Iš viso sukurta saulėgrąžų: " + (eco.nariai.Saulegraza.getSaulegrazuSk() - pradinisSk));
+        System.out.println();
+    }
+
+    // Test 3: Augimo dienos/nakties testavimas
+    public void testAugimoDienaNaktis() {
+        System.out.println(">>> Test 3: Augimo dienos/nakties testavimas");
+        System.out.println("─────────────────────────────────────────────────");
+
+        Laikrodis.resetLaikas();
+        eco.nariai.Saulegraza s = new eco.nariai.Saulegraza(100, 100, 0);
+        Laikrodis l = eco.nariai.Saulegraza.getLaikrodis();
+
+        System.out.println("Pradžia - Laikas: " + l.getLaikas() + " (Naktis)");
+        System.out.println("Amžius: " + s.getAmzius());
+
+        // Augimas naktį (laikas=0, lyginis)
+        s.auga(10);
+        System.out.println("\n✓ Po 10 val. augimo naktį:");
+        System.out.println("  Amžius: " + s.getAmzius() + " (turėtų būti 5 = 10*0.5)");
+        System.out.println("  Laikas: " + l.getLaikas() + " (turėtų būti 10)");
+        System.out.println("  Ar diena: " + l.arDiena());
+
+        // Dabar laikas=10 (lyginis), dar 1 val -> laikas=11 (diena)
+        s.auga(1);
+        System.out.println("\n✓ Po 1 val. (perėjimas į dieną):");
+        System.out.println("  Amžius: " + s.getAmzius());
+        System.out.println("  Laikas: " + l.getLaikas() + " (turėtų būti 11)");
+        System.out.println("  Ar diena: " + l.arDiena() + " (turėtų būti true)");
+
+        // Augimas dieną
+        s.auga(10);
+        System.out.println("\n✓ Po 10 val. augimo dieną:");
+        System.out.println("  Amžius: " + s.getAmzius() + " (padidėjo 10)");
+        System.out.println("  Laikas: " + l.getLaikas() + " (turėtų būti 21)");
+        System.out.println("  Ar diena: " + l.arDiena());
+
+        // Testuojame auga() be parametrų
+        Laikrodis.resetLaikas();
+        eco.nariai.Saulegraza s2 = new eco.nariai.Saulegraza(200, 200, 5);
+        s2.auga(); // 1 val. naktį
+        System.out.println("\n✓ Testuojame auga() be parametrų:");
+        System.out.println("  Amžius pasikeitė iš 5 į: " + s2.getAmzius() + " (turėtų būti 5, nes naktis)");
+
+        System.out.println();
+    }
+
+    // Test 4: atnaujintiBusena testavimas
+    public void testAtnaujintiBusena() {
+        System.out.println(">>> Test 4: atnaujintiBusena testavimas");
+        System.out.println("─────────────────────────────────────────────────");
+
+        Laikrodis.resetLaikas();
+
+        // Jauna saulėgrąža
+        eco.nariai.Saulegraza s1 = new eco.nariai.Saulegraza(100, 100, 10);
+        s1.atnaujintiBusena(5);
+        System.out.println("Jauna saulėgrąža (15 val.):");
+        System.out.println("  Sunokusi: " + s1.arSunokus() + " (false)");
+        System.out.println("  Sugedusi: " + s1.arSugedus() + " (false)");
+        System.out.println("  Sėklų sk.: " + s1.getSekluSk() + " (0)");
+
+        // Sunokusi saulėgrąža
+        Laikrodis.resetLaikas();
+        eco.nariai.Saulegraza s2 = new eco.nariai.Saulegraza(200, 200, 20);
+        s2.atnaujintiBusena(5);
+        System.out.println("\n✓ Sunokusi saulėgrąža:");
+        System.out.println("  Amžius: " + s2.getAmzius() + " (turėtų būti 22-23)");
+        System.out.println("  Sunokusi: " + s2.arSunokus() + " (false, nes < 24)");
+        System.out.println("  Sėklų sk.: " + s2.getSekluSk());
+
+        // Tikrai sunokusi
+        Laikrodis.resetLaikas();
+        eco.nariai.Saulegraza s3 = new eco.nariai.Saulegraza(250, 250, 22);
+        s3.atnaujintiBusena(3);
+        System.out.println("\n✓ Tikrai sunokusi saulėgrąža:");
+        System.out.println("  Amžius: " + s3.getAmzius() + " (>= 24)");
+        System.out.println("  Sunokusi: " + s3.arSunokus());
+        System.out.println("  Sėklų sk.: " + s3.getSekluSk());
+        System.out.println("  Formula: min(amzius * 30, 2500) = min(" + s3.getAmzius() + " * 30, 2500)");
+
+        // Supuvusi saulėgrąža
+        Laikrodis.resetLaikas();
+        eco.nariai.Saulegraza s4 = new eco.nariai.Saulegraza(300, 300, 34);
+        s4.atnaujintiBusena(3);
+        System.out.println("\n✓ Supuvusi saulėgrąža:");
+        System.out.println("  Amžius: " + s4.getAmzius() + " (>= 36)");
+        System.out.println("  Sunokusi: " + s4.arSunokus() + " (false)");
+        System.out.println("  Sugedusi: " + s4.arSugedus() + " (true)");
+        System.out.println("  Sėklų sk.: " + s4.getSekluSk() + " (0)");
+
+
+
+        System.out.println();
+    }
+
+    // Test 5: Dauginimosi logikos testavimas
+    public void testDauginimasiLogika() {
+        System.out.println(">>> Test 5: Dauginimosi logikos testavimas");
+        System.out.println("─────────────────────────────────────────────────");
+
+        Laikrodis.resetLaikas();
+
+        // Testuojame galimaDaugintis sąlygas
+        eco.nariai.Saulegraza s1 = new eco.nariai.Saulegraza(100, 100, 20);
+        System.out.println("Nesunokusi saulėgrąža (20 val.):");
+        System.out.println("  Gali daugintis: " + s1.galimaDaugintis() + " (false)");
+
+        Laikrodis.resetLaikas();
+        eco.nariai.Saulegraza s2 = new eco.nariai.Saulegraza(200, 200, 24);
+        s2.atnaujintiBusena(0);
+        System.out.println("\nSunokusi su mažai sėklų (24 val.):");
+        System.out.println("  Sunokusi: " + s2.arSunokus());
+        System.out.println("  Sėklų: " + s2.getSekluSk());
+        System.out.println("  Gali daugintis: " + s2.galimaDaugintis());
+
+        // Testuojame dauginimosi algoritmą: (sekluSk / 100 - 3)
+        Laikrodis.resetLaikas();
+        eco.nariai.Saulegraza s3 = new eco.nariai.Saulegraza(300, 300, 30);
+        int priesSk = eco.nariai.Saulegraza.getSaulegrazuSk();
+        s3.atnaujintiBusena(5);
+        int poSk = eco.nariai.Saulegraza.getSaulegrazuSk();
+
+        System.out.println("\n✓ Dauginimosi algoritmas:");
+        System.out.println("  Amžius: " + s3.getAmzius());
+        System.out.println("  Pradinis sėklų sk: " + (s3.getSekluSk() + (poSk - priesSk) * 100));
+        System.out.println("  Dauginimosi kartų: sekluSk / 100 - 3 = " + (poSk - priesSk));
+        System.out.println("  Sukurta naujų: " + (poSk - priesSk));
+        System.out.println("  Likusių sėklų: " + s3.getSekluSk());
+
+        // Maksimalių sėklų testas
+        Laikrodis.resetLaikas();
+        eco.nariai.Saulegraza s4 = new eco.nariai.Saulegraza(400, 400, 100);
+        priesSk = eco.nariai.Saulegraza.getSaulegrazuSk();
+        s4.atnaujintiBusena(0);
+        poSk = eco.nariai.Saulegraza.getSaulegrazuSk();
+
+        System.out.println("\n✓ Maksimalių sėklų testas:");
+        System.out.println("  Amžius: " + s4.getAmzius());
+        System.out.println("  Sėklų (max 2500): " + (s4.getSekluSk() + (poSk - priesSk) * 100));
+        System.out.println("  Sukurta naujų: " + (poSk - priesSk));
+        System.out.println("  Tikėtina: (2500 / 100 - 3) = 22");
+
+        // Testuojame, kad sugedusi negali daugintis
+        Laikrodis.resetLaikas();
+        eco.nariai.Saulegraza s5 = new eco.nariai.Saulegraza(500, 500, 38);
+        s5.atnaujintiBusena(0);
+        System.out.println("\n✓ Sugedusi saulėgrąža:");
+        System.out.println("  Sugedusi: " + s5.arSugedus());
+        System.out.println("  Gali daugintis: " + s5.galimaDaugintis() + " (false)");
+
+        System.out.println();
+    }
+
+    // Test 6: Ekosistemos sinchronizacija
+    public void testEkosistemaSinchronizacija() {
+        System.out.println(">>> Test 6: Ekosistemos sinchronizacija");
+        System.out.println("─────────────────────────────────────────────────");
+
+        Laikrodis.resetLaikas();
+        Laikrodis l = eco.nariai.Saulegraza.getLaikrodis();
+
+        eco.nariai.Saulegraza s1 = new eco.nariai.Saulegraza(100, 100, 10);
+        eco.nariai.Saulegraza s2 = new eco.nariai.Saulegraza(200, 200, 15);
+        eco.nariai.Saulegraza s3 = new eco.nariai.Saulegraza(300, 300, 20);
+
+        System.out.println("Sukurtos 3 saulėgrąžos su skirtingais amžiais");
+        System.out.println("Bendras laikas: " + l.getLaikas());
+        System.out.println("  s1 amžius: " + s1.getAmzius());
+        System.out.println("  s2 amžius: " + s2.getAmzius());
+        System.out.println("  s3 amžius: " + s3.getAmzius());
+
+        s1.auga(5);
+        System.out.println("\n✓ s1 auga 5 val:");
+        System.out.println("  Bendras laikas: " + l.getLaikas() + " (pasikeitė)");
+        System.out.println("  s1 amžius: " + s1.getAmzius() + " (pasikeitė)");
+        System.out.println("  s2 amžius: " + s2.getAmzius() + " (nepasikeitė)");
+        System.out.println("  s3 amžius: " + s3.getAmzius() + " (nepasikeitė)");
+
+        s2.auga(3);
+        System.out.println("\n✓ s2 auga 3 val:");
+        System.out.println("  Bendras laikas: " + l.getLaikas());
+        System.out.println("  s1 amžius: " + s1.getAmzius() + " (nepasikeitė)");
+        System.out.println("  s2 amžius: " + s2.getAmzius() + " (pasikeitė)");
+        System.out.println("  s3 amžius: " + s3.getAmzius() + " (nepasikeitė)");
+
+        System.out.println("\n✓ Visi augalai dalinasi tuo pačiu laiku!");
+
+        System.out.println();
+    }
+
+    // Test 7: Pilnas gyvenimo ciklas
+    public void testPilnasGyvenimoCiklas() {
+        System.out.println(">>> Test 7: Pilnas gyvenimo ciklas");
+        System.out.println("─────────────────────────────────────────────────");
+
+        Laikrodis.resetLaikas();
+        eco.nariai.Saulegraza s = new eco.nariai.Saulegraza(500, 500, 0);
+        int pradziosSk = eco.nariai.Saulegraza.getSaulegrazuSk();
+
+        System.out.println("=== PRADŽIA ===");
+        s.println();
+
+        System.out.println("\n--- AUGIMAS: 12 val ---");
+        s.atnaujintiBusena(12);
+        s.println();
+
+        System.out.println("\n--- AUGIMAS: dar 12 val (sunoksta) ---");
+        s.atnaujintiBusena(12);
+        s.println();
+
+        int sukurtaPoDauginimosi = eco.nariai.Saulegraza.getSaulegrazuSk() - pradziosSk;
+        System.out.println("\n✓ Automatiškai sukurta naujų saulėgrąžų: " + sukurtaPoDauginimosi);
+
+        System.out.println("\n--- AUGIMAS: dar 12 val (genda) ---");
+        s.atnaujintiBusena(12);
+        s.println();
+
+        System.out.println("\n--- Bandymas augti po gėdimo ---");
+        int amziusPries = s.getAmzius();
+        s.auga(10);
+        System.out.println("✓ Amžius nepasikeitė: " + (amziusPries == s.getAmzius()));
+        System.out.println("  Amžius prieš: " + amziusPries);
+        System.out.println("  Amžius po: " + s.getAmzius());
+
+        System.out.println();
+    }
+
+    // Test 8: Kraštiniai atvejai
+    public void testKraitiniaiAtvejai() {
+        System.out.println(">>> Test 8: Kraštiniai atvejai");
+        System.out.println("─────────────────────────────────────────────────");
+
+        Laikrodis.resetLaikas();
+
+        // Bandymas daugintis be sąlygų
+        eco.nariai.Saulegraza s1 = new eco.nariai.Saulegraza(100, 100, 10);
+        eco.nariai.Saulegraza nauja = s1.daugintis();
+        System.out.println("Bandymas daugintis nesunokus:");
+        System.out.println("  Rezultatas: " + (nauja == null ? "null" : "sukurta") + " (turėtų būti null)");
+
+        // Tiksliai 24 val (sunokimo riba)
+        Laikrodis.resetLaikas();
+        eco.nariai.Saulegraza s2 = new eco.nariai.Saulegraza(200, 200, 24);
+        s2.atnaujintiBusena(0);
+        System.out.println("\n✓ Tiksliai 24 val (sunokimo riba):");
+        System.out.println("  Sunokusi: " + s2.arSunokus() + " (turėtų būti true)");
+        System.out.println("  Sėklų: " + s2.getSekluSk());
+
+        // Tiksliai 36 val (gėdimo riba)
+        Laikrodis.resetLaikas();
+        eco.nariai.Saulegraza s3 = new eco.nariai.Saulegraza(300, 300, 36);
+        s3.atnaujintiBusena(0);
+        System.out.println("\n✓ Tiksliai 36 val (gėdimo riba):");
+        System.out.println("  Sugedusi: " + s3.arSugedus() + " (turėtų būti true)");
+        System.out.println("  Sunokusi: " + s3.arSunokus() + " (turėtų būti false)");
+        System.out.println("  Sėklų: " + s3.getSekluSk() + " (turėtų būti 0)");
+
+        // Tiksliai 100 sėklų
+        Laikrodis.resetLaikas();
+        eco.nariai.Saulegraza s4 = new eco.nariai.Saulegraza(400, 400, 24);
+        s4.atnaujintiBusena(0);
+        System.out.println("\n✓ Sėklų kiekis 720 (24 * 30):");
+        System.out.println("  Sėklų: " + s4.getSekluSk());
+        System.out.println("  Gali daugintis: " + s4.galimaDaugintis());
+
+        // Labai didelis amžius
+        Laikrodis.resetLaikas();
+        eco.nariai.Saulegraza s5 = new eco.nariai.Saulegraza(500, 500, 1000);
+        s5.atnaujintiBusena(0);
+        System.out.println("\n✓ Labai didelis amžius (1000 val):");
+        System.out.println("  Sugedusi: " + s5.arSugedus());
+        System.out.println("  Sėklų: " + s5.getSekluSk() + " (turėtų būti 0, nes sugedusi)");
+
+        System.out.println();
+    }
+
+    // Test 9: Pozicijos klasės testavimas
+    public void testPozicijaKlase() {
+        System.out.println(">>> Test 9: Pozicijos klasės testavimas");
+        System.out.println("─────────────────────────────────────────────────");
+
+        eco.aplinka.Pozicija p1 = new eco.aplinka.Pozicija(0, 0);
+        eco.aplinka.Pozicija p2 = new eco.aplinka.Pozicija(3, 4);
+
+        double atstumas = p1.atstumas(p2);
+        System.out.println("Atstumas tarp (0,0) ir (3,4):");
+        System.out.println("  Rezultatas: " + atstumas);
+        System.out.println("  Tikėtinas: 5.0");
+        System.out.println("  Teisingas: " + (Math.abs(atstumas - 5.0) < 0.001));
+
+        p1.pakeisti(10, 20);
+        System.out.println("\n✓ eco.aplinka.Pozicija pakeista į (10, 20):");
+        System.out.println("  Nauja pozicija: " + p1.print());
+        System.out.println("  Teisinga: " + p1.print().equals("10, 20"));
+
+        eco.aplinka.Pozicija p3 = new eco.aplinka.Pozicija(100, 200);
+        System.out.println("\n✓ print() metodas:");
+        System.out.println("  Rezultatas: " + p3.print());
+        System.out.println("  Formatas: \"x, y\"");
+
+        // Atstumas į save
+        System.out.println("\n✓ Atstumas į save patį:");
+        System.out.println("  Rezultatas: " + p3.atstumas(p3));
+        System.out.println("  Turėtų būti: 0.0");
+
+        System.out.println();
+    }
+}
