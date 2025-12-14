@@ -1,6 +1,9 @@
 package eco.aplinka;
 
 import java.util.Random;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
 
 enum OroSalygos {
     SAULETA,
@@ -8,16 +11,20 @@ enum OroSalygos {
     SNIEGAS
 }
 
-public class Klimatas {
-    // Current temperature in degrees Celsius
-    private double temperatura;
+public class Klimatas implements Serializable{
+    private static final int RAIN_CHANCE = 20; // 20%
+    private static final double DAY_BASE_TEMP = 15.0;
+    private static final double NIGHT_BASE_TEMP = 5.0;
+    private static final double TEMP_VARIATION = 5.0;
+
+    private static transient Random rand = new Random();
+
     private OroSalygos oroSalygos;
-    private final Random rand = new Random();
+    private double temperatura;
 
     public Klimatas() {
-        // Initial conditions: mild and sunny
-        this.temperatura = 15.0;
-        this.oroSalygos = OroSalygos.SAULETA;
+        this.oroSalygos = OroSalygos.SAULETA; // Default weather condition
+        this.temperatura = DAY_BASE_TEMP;     // Default mild day temperature
     }
 
     public double getTemperatura() {
@@ -28,33 +35,25 @@ public class Klimatas {
         return oroSalygos;
     }
 
-    /**
-     * Update climate conditions based on whether it's day or night.
-     * - Daytime: warmer (around 15..20)
-     * - Nighttime: cooler (around 5..10)
-     * - 5% chance of a frost (temperature set to 3.0)
-     * - If temperature <= 4 -> SNIEGAS
-     * - Otherwise 20% chance -> LYJA, else SAULETA
-     */
-    public void atnaujintiKlimatoSalygas(boolean arDiena) {
-        // Choose base range depending on day/night
-        if (arDiena) {
-            // Day: roughly 15..20
-            temperatura = 15.0 + rand.nextDouble() * 5.0;
-        } else {
-            // Night: roughly 5..10
-            temperatura = 5.0 + rand.nextDouble() * 5.0;
-        }
+    private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
+        ois.defaultReadObject(); // Read the non-transient fields
+        this.rand = new Random(); // Re-initialize the 'rand' field
+    }
 
-        // Occasional frost event (rare)
-        if (rand.nextDouble() < 0.05) { // 5% chance
-            temperatura = 3.0;
-        }
+    public void atnaujintiKlimatoSalygas(boolean diena) {
+        atnaujintiTemperatura(diena);
+        atnaujintiOroSalygas();
+    }
 
-        // Decide weather type from temperature and a bit of randomness
+    private void atnaujintiTemperatura(boolean diena) {
+        double baseTemp = diena ? DAY_BASE_TEMP : NIGHT_BASE_TEMP;
+        this.temperatura = baseTemp + rand.nextDouble() * TEMP_VARIATION;
+    }
+
+    private void atnaujintiOroSalygas() {
         if (temperatura <= 4.0) {
             oroSalygos = OroSalygos.SNIEGAS;
-        } else if (rand.nextDouble() < 0.2) { // 20% chance of rain if not too cold
+        } else if (rand.nextInt(100) < RAIN_CHANCE) {
             oroSalygos = OroSalygos.LYJA;
         } else {
             oroSalygos = OroSalygos.SAULETA;

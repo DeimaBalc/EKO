@@ -1,39 +1,43 @@
 package eco.aplinka;
 
 import java.util.Random;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
 
-public class Pozicija {
-    public int x;
-    public int y;
+public class Pozicija implements Serializable {
+    private static transient final Random RAND = new Random();
 
-    private static final Random RAND = new Random();
+    public double x;
+    public double y;
 
-    public Pozicija(int x, int y) {
+    public Pozicija(double x, double y) {
         this.x = x;
         this.y = y;
     }
 
-    /**
-     * Default constructor: random position.
-     * Matches original ranges: x in [0..1000], y in [0..800].
-     */
     public Pozicija() {
-        this.x = RAND.nextInt(1001); // 0..1000
-        this.y = RAND.nextInt(801);  // 0..800
+        this(RAND.nextDouble(1001), RAND.nextDouble(801)); // x: [0..1000], y: [0..800]
     }
 
-    public void pakeisti(int naujasX, int naujasY) {
+    private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
+        ois.defaultReadObject();
+        if (RAND == null) {
+            new Random();
+        }
+    }
+
+    public void pakeisti(double naujasX, double naujasY) {
         this.x = naujasX;
         this.y = naujasY;
     }
 
     public double atstumas(Pozicija kita) {
-        double dx = this.x - kita.x;
-        double dy = this.y - kita.y;
-        return Math.hypot(dx, dy); // clearer and numerically stable
+        return Math.hypot(this.x - kita.x, this.y - kita.y);
     }
 
-    public String print() {
-        return this.x + ", " + this.y;
+    @Override
+    public String toString() {
+        return x + ", " + y;
     }
 }

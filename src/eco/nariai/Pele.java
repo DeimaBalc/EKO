@@ -2,122 +2,161 @@ package eco.nariai;
 
 import eco.aplinka.Aplinka;
 import eco.aplinka.EkoObjektas;
+import eco.aplinka.Pozicija;
 import eco.interfaces.Maistas;
+import eco.isimtys.EkoIsimtis;
+import eco.isimtys.NeteisingaBusenaIsimtis; // Importuojame naują išimtį
+import java.awt.*;
+import java.util.Random;
 
-import java.util.List;
+public class Pele extends Gyvunas implements Maistas {
 
-public class Pele extends Gyvunas {
-    private double alkioLygis = 0.0;
+    private double alkioLygis;
     private static final double MAX_ALKIS = 48.0;
-    private static final double ALKIO_DIDEJIMAS = 1.0;
+    private static final double ALKIO_AUGIMAS = 1.0;
+    private Pozicija klajojimoTikslas;
+    private double greitis;
+
+    public double BRENDIMO_TRUKME = 20.0;
+    public double MIRTIES_TRUKME = 120.0;
 
     public Pele(Aplinka aplinka) {
         super(aplinka);
+        this.alkioLygis = 0.0;
+        this.greitis = 15.0;
     }
 
-    public Pele(int x, int y, Aplinka aplinka) {
+    public Pele(double x, double y, Aplinka aplinka) {
         super(x, y, aplinka);
+        this.alkioLygis = 0.0;
+        this.greitis = 15.0;
     }
 
     @Override
-    public void atnaujintiBusena(double laikas) {
-        super.atnaujintiBusena(laikas);
+    public void sensta(double laikas) {
+        this.amzius += laikas;
+        if (amzius >= MIRTIES_TRUKME) {
+            dead = true;
+        } else if (amzius >= BRENDIMO_TRUKME) {
+            adult = true;
+        }
+    }
 
-        alkioLygis += laikas * ALKIO_DIDEJIMAS;
+
+    @Override
+    public void atnaujintiBusena(double laikas) throws EkoIsimtis {
+        super.atnaujintiBusena(laikas);
+        if (dead) { return; }
+
+        alkioLygis += laikas * ALKIO_AUGIMAS;
+
+        if (!aplinka.arDiena()) {
+            return; // Miega naktį
+        }
 
         if (alkioLygis >= MAX_ALKIS) {
             dead = true;
-            System.out.println("[" + String.format("%.1f", aplinka.getLaikas()) + " val.] → Pelė #" + id + " mirė iš bado!");
             return;
         }
 
-        if (alkioLygis >= 6) {
-            iesko(visiObjektai, laikas);
+        if (alkioLygis > 20.0) {
+            iesko(laikas);
+        } else {
+            klajoja(laikas);
         }
     }
 
-    public void iesko(List<EkoObjektas> objektai, double laikas) {
-        Maistas artimiausiasMaistas = null;
-        EkoObjektas artimiausiasObjektas = null; // Reikalingas pozicijai gauti
-        double minAtstumas = Double.MAX_VALUE;
 
-        for (EkoObjektas obj : objektai) {
-            // Ieškome bet ko, kas yra "Valgomas"
-            if (obj instanceof Maistas maistas) {
-                // Naudojame interfeiso metodą patikrinti
-                if (maistas.arYraPasiekiamas()) {
-                    double atstumas = pozicija.atstumas(obj.getPozicija()); // Poziciją gauname iš eco.aplinka.EkoObjektas
-                    if (atstumas < minAtstumas) {
-                        minAtstumas = atstumas;
-                        artimiausiasMaistas = maistas;
-                        artimiausiasObjektas = obj;
-                    }
-                }
-            }
-        }
+    public void iesko(double laikas) throws NeteisingaBusenaIsimtis {
+        Maistas artimiausiasMaistas = suraskArtimiausiaMaista();
 
         if (artimiausiasMaistas != null) {
-            System.out.println("[" + String.format("%.1f", aplinka.getLaikas()) +
-                    " val.] → Pelė #" + id + " juda link Saulėgražos #" + artimiausiasObjektas.getId() +
-                    " (atstumas: " + String.format("%.1f", minAtstumas) + ")");
+            EkoObjektas maistoObjektas = (EkoObjektas) artimiausiasMaistas;
 
-            juda(artimiausiasObjektas.getPozicija(), laikas);
-            System.out.println("       Po judesio: Pelė #" + id + " pozicija: " + pozicija.print() +
-                    ", atstumas iki Saulėgražos: " + String.format("%.1f", pozicija.atstumas(artimiausiasObjektas.getPozicija())));
 
-            if (pozicija.atstumas(artimiausiasObjektas.getPozicija()) <= 10) {
-                valgo(artimiausiasMaistas, artimiausiasObjektas);
+            if (!artimiausiasMaistas.arPasiekiamas()) {
+                throw new NeteisingaBusenaIsimtis(
+                        "Pelė #" + this.id + " bando valgyti maistą, kuris nebepasiekiamas.",
+                        maistoObjektas.getId()
+                );
             }
+
+            Pozicija tikslas = maistoObjektas.getPozicija();
+            juda(tikslas, laikas);
+
+            if (getAtstumas(tikslas) <= 10.0) {
+                valgo(artimiausiasMaistas);
+            }
+        } else {
+            klajoja(laikas);
         }
     }
 
-    public void valgo(Maistas maistas, EkoObjektas objektas) {
-        int priesSeklu = maistas.getResursuKiekis(); // Naudojame interfeiso metodą
-        maistas.suvalgyta(100); // Naudojame interfeiso metodą
-        int poSeklu = maistas.getResursuKiekis();
+    // `valgo` no longer throws an exception because the check is done before it's called.
+    private void valgo(Maistas maistas) {
+        int valgomasKiekis = Math.min(100, maistas.getResursuKiekis());
+        maistas.suvalgyta(valgomasKiekis);
+        alkioLygis = Math.max(0, alkioLygis - valgomasKiekis * 0.2);
+    }
 
-        alkioLygis = Math.max(0, alkioLygis - 12.0);
 
-        System.out.println("[" + String.format("%.1f", aplinka.getLaikas()) + " val.] → Pelė #" + id + " suvalgo 100 sėklų iš Saulegrąžos #" + objektas.getId());
-        System.out.println("    Sėklų liko: " + poSeklu + " (buvo: " + priesSeklu + ")");
-        System.out.println("    Alkio lygis: " + String.format("%.1f", alkioLygis));
 
-        maistas.print(objektas);
-
-        if (objektas instanceof Augalas augalas) {
-            if (augalas.isBad()) {
-                System.out.println("[" + String.format("%.1f", aplinka.getLaikas()) + " val.] → Objektas #" + objektas.getId() + " supuvo po valgymo!");
+    private Maistas suraskArtimiausiaMaista() {
+        Maistas artimiausiasMaistas = null;
+        double minAtstumas = Double.MAX_VALUE;
+        for (EkoObjektas objektas : aplinka.objektai) {
+            if (objektas instanceof Maistas maistas && maistas.arPasiekiamas() && maistas.getTipas() != MaistoTipas.GYVUNINIS) {
+                double atstumas = getAtstumas(objektas.getPozicija());
+                if (atstumas < minAtstumas) { minAtstumas = atstumas; artimiausiasMaistas = maistas; }
             }
         }
+        return artimiausiasMaistas;
     }
+
+    private void klajoja(double laikas) {
+        if (klajojimoTikslas == null || getAtstumas(klajojimoTikslas) < 10) { klajojimoTikslas = new Pozicija(); }
+        juda(klajojimoTikslas, laikas);
+    }
+
+    public double getAlkioLygis() { return alkioLygis; }
+    public double getGreitis() { return greitis; }
 
     @Override
-    public Pele clone() throws CloneNotSupportedException {
-        Pele klonas = (Pele) super.clone();
-        // double tipas kopijuojamas automatiškai
-        return klonas;
-    }
+    public void suvalgyta(int kiekis) { this.dead = true; }
+
+    @Override
+    public MaistoTipas getTipas() { return MaistoTipas.GYVUNINIS; }
+
+    @Override
+    public boolean arPasiekiamas() { return !this.dead; }
+
+    @Override
+    public int getResursuKiekis() { return 50; }
+
+    @Override
+    public void sunaudotiResursa(int a){ dead = true; }
+
+    @Override
+    public Pele clone() throws CloneNotSupportedException { return (Pele) super.clone(); }
+
+    @Override
+    public boolean galimaDaugintis() { return adult && !dead && !jauDauginosi
+            && alkioLygis < 20.0 && new Random().nextDouble() < 0.8; }
 
     @Override
     public Pele daugintis() {
-        Pele nauja = new Pele(aplinka);
+        if (!galimaDaugintis()) { return null; }
+        Pele naujaPele = new Pele(this.pozicija.x, this.pozicija.y, this.aplinka);
         jauDauginosi = true;
-        System.out.println("[" + String.format("%.1f", aplinka.getLaikas()) + " val.] → Pelė #" + id + " padaugino!");
-        return nauja;
+        return naujaPele;
     }
 
     @Override
-    public String toString() {
-        return ("╔═══════════════════════════════\n" +
-                "║ Pelė: #" + id + "\n" +
-                "╠═══════════════════════════════\n" +
-                "║ eco.aplinka.Pozicija: " + pozicija.print() + "\n" +
-                "║ Amžius: " + String.format("%.1f", amzius) + " val.\n" +
-                "║ Alkio lygis: " + String.format("%.1f", alkioLygis) + "\n" +
-                "║ Greitis: " + greitis + " px/val.\n" +
-                "║ Laikas: " + aplinka.getLaikas() + " val. (" + (aplinka.arDiena() ? "Diena" : "Naktis") + ")\n" +
-                "║ Būsena: " + getBusena() + "\n" +
-                "║ Gali daugintis: " + (galimaDaugintis() ? "Taip" : "Ne") + "\n" +
-                "╚═══════════════════════════════");
+    public void paint(Graphics g, int width, int height) {
+        final int MIN_SIZE = 4;
+        final double GROWTH_SCALE = 0.5;
+        int size = MIN_SIZE + (int)(getAmzius() * GROWTH_SCALE);
+        g.setColor(Color.GRAY);
+        g.fillOval((int) pozicija.x, (int) pozicija.y, size, size);
     }
 }

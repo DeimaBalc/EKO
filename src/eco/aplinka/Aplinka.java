@@ -1,49 +1,49 @@
 package eco.aplinka;
+import java.util.Iterator;
+import java.util.List;
+import java.io.Serializable;
 
-public class Aplinka {
-    // time in hours (can be fractional). Keep public Klimatas field to preserve existing usage.
-    private double laikas = 0.0;
-    public Klimatas klimatas;
+public class Aplinka implements Iterable<EkoObjektas>, Serializable{
 
-    public Aplinka() {
+    private double laikas = 0.0; // Time in hours (can be fractional)
+    private final Klimatas klimatas;
+    public List<EkoObjektas> objektai;
+
+    public Aplinka(List<EkoObjektas> objektai) {
         this.klimatas = new Klimatas();
+        this.objektai = objektai;
     }
 
-    public Klimatas getKlimatas() {
-        return this.klimatas;
+    public List<EkoObjektas> getObjektai(){
+        return objektai;
     }
 
-    public double getLaikas() {
-        return this.laikas;
+    public void addObjektas(EkoObjektas o) { objektai.add(o); }
+    public void removeObjektas(EkoObjektas o) { objektai.remove(o); }
+
+    public Klimatas getKlimatas() { return klimatas; }
+    public double getLaikas() { return laikas; }
+    public void setLaikas(double laikas) { this.laikas = laikas; }
+
+    @Override
+    public Iterator<EkoObjektas> iterator() {
+        return objektai.iterator();
     }
 
-    public void setLaikas(double laik) {
-        this.laikas = laik;
-    }
-
-    /**
-     * Returns true if current time is daytime (06:00 - 17:59).
-     * Handles negative or large laikas values by normalizing into 0..23.
-     */
-    public boolean arDiena() {
-        // floor the time to get the hour, then normalize to 0..23
-        int valandos = (int) Math.floor(this.laikas);
-        int hour = ((valandos % 24) + 24) % 24; // makes sure negative times wrap properly
-        return hour >= 6 && hour < 18;
-    }
-
-    /**
-     * Increase the time and notify Klimatas of the new day/night state.
-     * Keeps the order: update time first, then inform klimatas.
-     */
-    public void incLaikas(double laik) {
-        this.laikas += laik;
-        if (this.klimatas != null) {
-            this.klimatas.atnaujintiKlimatoSalygas(arDiena());
-        }
+    public void incLaikas(double laikoPokytis) {
+        this.laikas += laikoPokytis;
+        klimatas.atnaujintiKlimatoSalygas(arDiena());
     }
 
     public void resetLaikas() {
         this.laikas = 0.0;
+    }
+
+    public boolean arDiena() {
+        return getNormalizedValanda() >= 6 && getNormalizedValanda() < 18;
+    }
+
+    private int getNormalizedValanda() {
+        return (int) Math.floor(laikas) % 24; // Normalize time to 0..23 for day cycle
     }
 }

@@ -1,7 +1,10 @@
 package eco.interfaces;
 
-public interface Resursas{
+public interface Resursas {
 
-    boolean arYraPasiekiamas();
     int getResursuKiekis();
+
+    void sunaudotiResursa(int kiekis);
+
+    boolean arPasiekiamas();
 }

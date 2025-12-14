@@ -2,30 +2,31 @@ package eco.nariai;
 
 import eco.aplinka.Aplinka;
 import eco.aplinka.EkoObjektas;
+import eco.isimtys.EkoIsimtis;
 
-public class Augalas extends EkoObjektas {
+import java.awt.*;
+
+public abstract class Augalas extends EkoObjektas {
     protected double amzius;
     protected boolean ripe, bad;
 
     public static final double SUNOKIMO_TRUKME = 24.0;
     public static final double GEDIMO_TRUKME = SUNOKIMO_TRUKME + 24.0;
 
+    // Konstruktorai
     public Augalas(Aplinka aplinka) {
         super(aplinka);
         this.amzius = 0.0;
     }
 
-    public Augalas(int x, int y, Aplinka aplinka) {
+    public Augalas(double x, double y, Aplinka aplinka) {
         super(x, y, aplinka);
         this.amzius = 0.0;
     }
 
+    // Getter'iai ir Setter'iai
     public double getAmzius() {
         return amzius;
-    }
-
-    public void setAmzius(double amzius) {
-        this.amzius = amzius;
     }
 
     public boolean isRipe() {
@@ -36,32 +37,23 @@ public class Augalas extends EkoObjektas {
         return bad;
     }
 
-    public void auga(double laikas) {
-        if (bad) return;
 
-        double augimoKoeficientas = aplinka.arDiena() ? 1.0 : 0.5;
-        this.amzius += laikas * augimoKoeficientas;
+    public void auga(double laikas) {
+        if (bad) return; // Jei augalas supuvęs, jis nebeauga
+
+        double augimoFaktorius = aplinka.arDiena() ? 1.0 : 0.5; // Diena augalas auga dvigubai greičiau
+        this.amzius += laikas * augimoFaktorius;
     }
 
     public void auga() {
-        auga(1);
-    }
-
-    public boolean galimaDaugintis() {
-        return ripe && !bad;
+        auga(1.0); // Numatytasis augimo laikas
     }
 
     @Override
-    public Augalas clone() throws CloneNotSupportedException {
-        Augalas klonas = (Augalas) super.clone();
-        // Primityvūs tipai (double, boolean) kopijuojami automatiškai
-        return klonas;
-    }
-
-    @Override
-    public void atnaujintiBusena(double laikas) {
+    public void atnaujintiBusena(double laikas) throws EkoIsimtis {
         auga(laikas);
 
+        // Tikrina, ar augalas sunoksta ar supūva
         if (amzius >= GEDIMO_TRUKME) {
             bad = true;
             ripe = false;
@@ -74,11 +66,17 @@ public class Augalas extends EkoObjektas {
         }
     }
 
-    public Augalas daugintis() {
-        Augalas naujas = new Augalas(aplinka);
-        System.out.println("[" + String.format("%.1f", aplinka.getLaikas()) + " val.] → eco.nariai.Augalas #" + id + " pasidaugino!");
-        return naujas;
+    public boolean galimaDaugintis() {
+        return ripe && !bad;
     }
+
+    @Override
+    public Augalas clone() throws CloneNotSupportedException {
+        // Primityvūs tipai (double, boolean) kopijuojami automatiškai
+        return (Augalas) super.clone();
+    }
+
+    public abstract Augalas daugintis();
 
     public String getBusena() {
         if (bad) return "Supuvusi";
@@ -88,14 +86,22 @@ public class Augalas extends EkoObjektas {
 
     @Override
     public String toString() {
-        return ("╔═══════════════════════════════\n" +
-                "║ eco.nariai.Augalas: #" + id + "\n" +
-                "╠═══════════════════════════════\n" +
-                "║ eco.aplinka.Pozicija: " + pozicija.print() + "\n" +
-                "║ Amžius: " + String.format("%.1f", amzius) + " val.\n" +
-                "║ Laikas: " + aplinka.getLaikas() + " val. (" + (aplinka.arDiena() ? "Diena" : "Naktis") + ")\n" +
-                "║ Būsena: " + getBusena() + "\n" +
-                "║ Gali daugintis: " + (galimaDaugintis() ? "Taip" : "Ne") + "\n" +
-                "╚═══════════════════════════════");
+        return String.format(
+                """
+                ╔═══════════════════════════════
+                ║ Augalas: #%d
+                ╠═══════════════════════════════
+                ║ Pozicija: %s
+                ║ Amžius: %.1f val.
+                ║ Būsena: %s
+                ╚═══════════════════════════════
+                """,
+                id,
+                pozicija,
+                amzius,
+                getBusena()
+        );
     }
+
+    public void paint(Graphics g, int width, int height){}
 }
